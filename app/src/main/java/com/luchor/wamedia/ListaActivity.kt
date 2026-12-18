@@ -1,5 +1,6 @@
 package com.luchor.wamedia
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -59,7 +60,7 @@ class ListaActivity : Pantalla() {
         adaptador = Adaptador()
         lv.adapter = adaptador
         lv.setOnItemClickListener { _, _, pos, _ -> abrirArchivo(this, visibles[pos].ruta) }
-        lv.setOnItemLongClickListener { _, _, pos, _ -> alternar(visibles[pos].ruta); true }
+        lv.setOnItemLongClickListener { _, _, pos, _ -> menuArchivo(visibles[pos]); true }
         raiz.addView(lv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         val acciones = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -97,6 +98,18 @@ class ListaActivity : Pantalla() {
         actualizarBotones()
     }
 
+    /** Menú al mantener apretado un archivo. */
+    private fun menuArchivo(a: ArchivoMedia) {
+        val opciones = arrayOf(if (a.ruta in marcados) "Desmarcar" else "Marcar", "Abrir", "Abrir ubicación...")
+        AlertDialog.Builder(this).setTitle(a.nombre).setItems(opciones) { _, i ->
+            when (i) {
+                0 -> alternar(a.ruta)
+                1 -> abrirArchivo(this, a.ruta)
+                2 -> abrirUbicacion(this, a.ruta)
+            }
+        }.show()
+    }
+
     private fun alternar(ruta: String) {
         if (!marcados.add(ruta)) marcados.remove(ruta)
         adaptador.notifyDataSetChanged(); actualizarBotones()
@@ -106,7 +119,7 @@ class ListaActivity : Pantalla() {
         val total = visibles.sumOf { it.tamanio }
         val sel = visibles.filter { it.ruta in marcados }
         info.text = "${visibles.size} archivos · ${fmtBytes(total)}" +
-            (if (sel.isNotEmpty()) "\nMarcados: ${sel.size} · ${fmtBytes(sel.sumOf { it.tamanio })}" else "\nTocá para abrir; mantené apretado o usá la casilla para marcar.")
+            (if (sel.isNotEmpty()) "\nMarcados: ${sel.size} · ${fmtBytes(sel.sumOf { it.tamanio })}" else "\nTocá para abrir; usá la casilla para marcar; mantené apretado para más opciones (Abrir ubicación...).")
         bMover.text = "Mover a Revisar"
         bBorrar.text = "Borrar"
         bMover.isEnabled = sel.isNotEmpty(); bBorrar.isEnabled = sel.isNotEmpty()
