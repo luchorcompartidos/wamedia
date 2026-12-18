@@ -73,7 +73,7 @@ class DuplicadosActivity : Pantalla() {
         c.addView(TextView(this).apply {
             textSize = 13f
             text = "${g.archivos.size} copias de ${fmtBytes(g.tamanio)}. Marcá las que querés sacar " +
-                "(viene marcado todo menos la copia sugerida para conservar). Tocá «Abrir» para verla."
+                "(viene marcado todo menos la copia sugerida para conservar). Tocá «Abrir» para verla o «Ubicación» para ver su carpeta."
         })
         for (a in g.archivos.sortedBy { it.modificado }) {
             val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
@@ -85,7 +85,10 @@ class DuplicadosActivity : Pantalla() {
                 setOnCheckedChangeListener { _, ch -> if (ch) marcados.add(a.ruta) else marcados.remove(a.ruta) }
             }
             fila.addView(cb, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            fila.addView(Button(this).apply { text = "Abrir"; isAllCaps = false; setOnClickListener { abrirArchivo(this@DuplicadosActivity, a.ruta) } })
+            val botones = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            botones.addView(Button(this).apply { text = "Abrir"; isAllCaps = false; setOnClickListener { abrirArchivo(this@DuplicadosActivity, a.ruta) } })
+            botones.addView(Button(this).apply { text = "Ubicación"; isAllCaps = false; setOnClickListener { abrirUbicacion(this@DuplicadosActivity, a.ruta) } })
+            fila.addView(botones)
             c.addView(fila)
         }
 

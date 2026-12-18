@@ -2,6 +2,8 @@ package com.luchor.wamedia
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -13,6 +15,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.util.LruCache
 import android.util.Size
@@ -170,6 +173,40 @@ fun abrirArchivo(a: Activity, ruta: String) {
             }
         }
     }
+}
+
+/**
+ * Abre en el explorador de archivos (app «Archivos» de Android) la carpeta donde está el archivo.
+ * Android no deja pedirle al explorador que marque un archivo, así que se avisa el nombre y se copia
+ * al portapapeles para buscarlo o pegarlo en la búsqueda de la carpeta.
+ */
+fun abrirUbicacion(a: Activity, ruta: String) {
+    val archivo = java.io.File(ruta)
+    val carpeta = archivo.parentFile ?: return
+    val raiz = Environment.getExternalStorageDirectory().absolutePath
+    val relativa = carpeta.absolutePath.removePrefix(raiz).trimStart('/')
+    try {
+        (a.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+            .setPrimaryClip(ClipData.newPlainText("Archivo", archivo.name))
+    } catch (e: Exception) { }
+    val aviso = "Buscá «${archivo.name}» (el nombre quedó copiado)."
+    if (carpeta.absolutePath.startsWith(raiz)) {
+        val uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:$relativa")
+        val intentos = listOf(
+            Intent(Intent.ACTION_VIEW).setDataAndType(uri, DocumentsContract.Document.MIME_TYPE_DIR),
+            Intent(Intent.ACTION_VIEW).setDataAndType(uri, "resource/folder")
+        )
+        for (i in intentos) {
+            try {
+                a.startActivity(i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                Toast.makeText(a, aviso, Toast.LENGTH_LONG).show()
+                return
+            } catch (e: Exception) { }
+        }
+    }
+    AlertDialog.Builder(a).setTitle("Ubicación del archivo")
+        .setMessage("No hay un explorador que abra la carpeta directamente. Está en:\n\n${carpeta.absolutePath}\n\n$aviso")
+        .setPositiveButton("Cerrar", null).show()
 }
 
 // ---------------------------------------------------------------------------------------------

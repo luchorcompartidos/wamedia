@@ -51,10 +51,17 @@ class RevisarActivity : Pantalla() {
     }
 
     private fun opciones(m: Movido) {
-        AlertDialog.Builder(this).setTitle(m.nombre)
-            .setMessage("${fmtBytes(m.tamanio)} · movido el ${fmtFecha(m.fecha)}\nLugar original: ${m.original}")
+        val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
+        c.addView(TextView(this).apply { textSize = 14f; text = "${fmtBytes(m.tamanio)} · movido el ${fmtFecha(m.fecha)}\nLugar original: ${m.original}" })
+        val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fila.addView(Button(this).apply { text = "Abrir"; isAllCaps = false; setOnClickListener { abrirArchivo(this@RevisarActivity, m.actual) } },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        fila.addView(Button(this).apply { text = "Abrir ubicación"; isAllCaps = false; setOnClickListener { abrirUbicacion(this@RevisarActivity, m.actual) } },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        c.addView(fila)
+        AlertDialog.Builder(this).setTitle(m.nombre).setView(c)
             .setPositiveButton("Restaurar") { _, _ -> trabajar("Restaurando…") { Estado.revisar(this).restaurar(m) } }
-            .setNeutralButton("Abrir") { _, _ -> abrirArchivo(this, m.actual) }
+            .setNeutralButton("Cerrar", null)
             .setNegativeButton("Borrar") { _, _ ->
                 confirmar("Borrar definitivamente", "${m.nombre} (${fmtBytes(m.tamanio)}). No se puede deshacer.", "Borrar") {
                     trabajar("Borrando…") { Estado.revisar(this).borrar(m) }

@@ -13,7 +13,7 @@
 | URL publicada | — (APK: https://github.com/luchorcompartidos/wamedia/releases/latest/download/wamedia.apk) |
 | Tipo | Android APK (Kotlin nativo, sin librerías, pantallas armadas con código) + módulo reutilizable `wamedia-core` |
 | Estado | Prototipo |
-| Última versión (Release) | v0.0.1 — 2026-12-18 |
+| Última versión (Release) | v0.0.2 — 2026-12-18 |
 | Se conecta con | ninguno |
 | Dispositivos viejos (Android 5/6) | No (la app pide Android 11+; el módulo compila con minSdk 21 para reutilizarlo) |
 | Guías del repo home que aplican | ESTANDAR-VERSIONES.md (sección APK nativo) |
@@ -24,7 +24,7 @@
 - En curso: pruebas en el celular.
 
 ## 3. Pendientes (en orden: el primero es la próxima tarea)
-1. Probar v0.0.1 en el Moto g84 — listo cuando: instala, pide «Acceso a todos los archivos», escanea (con y sin WhatsApp Business), el resumen por tipo da números razonables comparados con WhatsApp → Almacenamiento; «Más pesados» filtra, muestra miniaturas, abre con otra app, marca y mueve a Revisar; «Repetidos» muestra copias (ej. una foto reenviada, o enviada y recibida) y «Dejar una sola copia» las mueve; en «Carpeta Revisar» restaurar devuelve el archivo a WhatsApp (se ve otra vez en el chat) y vaciar libera el espacio. Anotar cuánto tarda el primer escaneo con duplicados y el segundo (caché).
+1. Probar v0.0.2 en el Moto g84 — listo cuando: instala, pide «Acceso a todos los archivos», escanea (con y sin WhatsApp Business), el resumen por tipo da números razonables comparados con WhatsApp → Almacenamiento; «Más pesados» filtra, muestra miniaturas, abre con otra app, marca y mueve a Revisar; «Repetidos» muestra copias (ej. una foto reenviada, o enviada y recibida) y «Dejar una sola copia» las mueve; en «Carpeta Revisar» restaurar devuelve el archivo a WhatsApp (se ve otra vez en el chat) y vaciar libera el espacio; «Ubicación» (en Repetidos y en Carpeta Revisar) abre la carpeta del archivo en la app Archivos. Anotar cuánto tarda el primer escaneo con duplicados y el segundo (caché).
 2. Proveedor de chats por exportación (alternativa B): recibir por «Compartir» el .zip/.txt de «Exportar chat», leer adjuntos y fechas, cruzar por nombre y huella, y mostrar «aparece en: chat X, chat Y» en «Más pesados» y «Repetidos».
 3. Actualizador dentro de la app (como Recordatorios: `Version.kt`).
 4. Más adelante, si hace falta: proveedor por accesibilidad (alternativa C) para quitar un archivo de un solo chat; integrar `wamedia-core` en DiskCompare / DiskAlert.
@@ -35,6 +35,7 @@
 - 2026-12-18 Kotlin nativo sin librerías (como DiskAlert); caché de huellas con el SQLite de Android (`wamedia_huellas.db`), no Room. App minSdk 30 (no hace falta tablets viejas); módulo minSdk 21.
 - 2026-12-18 Duplicados = mismo contenido: tamaño → SHA-256 parcial (tamaño + primeros y últimos 64 KB) → SHA-256 completo. Copia sugerida para conservar: la recibida (no «Sent»), no privada, más vieja.
 - 2026-12-18 Acción por defecto «Mover a Revisar» (`/sdcard/WAMedia-Revisar`, misma estructura de carpetas, con `.nomedia`, registro en `revisar.json`), restaurable; «Borrar» directo pide confirmación. Mover o borrar quita el archivo de todos los chats donde aparece (los mensajes quedan sin el archivo); quitarlo de un solo chat solo se puede dentro de WhatsApp.
+- 2026-12-18 «Abrir ubicación» (`abrirUbicacion` en `Ui.kt`): abre la carpeta del archivo en la app Archivos de Android (URI de `com.android.externalstorage.documents`, tipo carpeta; si no, `resource/folder`; si no, muestra la ruta). Android no permite pedir que el explorador marque el archivo: se avisa el nombre y se copia al portapapeles para buscarlo. Está al lado de cada «Abrir» (Repetidos y Carpeta Revisar).
 - 2026-12-18 Perfiles: WhatsApp (`Android/media/com.whatsapp/WhatsApp/Media` y la vieja `WhatsApp/Media`) y WhatsApp Business (opcional, marcado por defecto). Tamaño mínimo por defecto 100 KB.
 
 ## 5. Datos técnicos de esta app
