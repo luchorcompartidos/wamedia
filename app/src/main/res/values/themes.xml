@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="TemaBase" parent="android:Theme.Material.Light.DarkActionBar">
+        <item name="android:colorPrimary">#00897B</item>
+        <item name="android:colorPrimaryDark">#00695C</item>
+        <item name="android:colorAccent">#26A69A</item>
+    </style>
+    <style name="Tema" parent="TemaBase" />
+</resources>
