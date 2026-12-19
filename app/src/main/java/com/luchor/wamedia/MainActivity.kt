@@ -151,6 +151,7 @@ class MainActivity : Pantalla() {
 
     private fun pie() {
         texto("WAMedia ${versionApp(this)}", tam = 12f)
+        boton("Buscar versión nueva") { Actualizador.buscarAhora(this) }
         boton("Ver versiones en GitHub") {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/$REPO/releases"))) } catch (e: Exception) { }
         }

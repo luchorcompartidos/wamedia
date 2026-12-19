@@ -5,6 +5,9 @@
     <!-- Android 11+: «Acceso a todos los archivos» para leer la carpeta Media de WhatsApp y mover archivos. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
         tools:ignore="ScopedStorage" />
+    <!-- Buscar versión nueva en GitHub e instalarla desde la app (Android siempre pide confirmar). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="true"
@@ -29,5 +32,12 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
         <activity android:name=".RevisarActivity" android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize" />
+
+        <!-- Fin de la descarga del instalador (la envía el administrador de descargas de Android). -->
+        <receiver android:name=".DescargaReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
