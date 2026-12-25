@@ -224,6 +224,8 @@ class ChatsActivity : Pantalla() {
         campo.addTextChangedListener(alEscribir { controlar() })
         controlar()
         if (cambiarClave) boton("Cancelar") { cambiarClave = false; refrescar() }
+        texto("¿No la tenés? Si protegiste la copia con contraseña o llave de acceso, en ${perfil.nombre} desactivá la copia cifrada " +
+            "(Ajustes → Chats → Copia de seguridad) y volvé a activarla con la clave de 64 dígitos.", tam = 13f)
         texto("Queda guardada y cifrada en este teléfono. Si desinstalás WAMedia hay que volver a cargarla.", tam = 13f)
         texto(PRIVACIDAD, tam = 13f)
     }
