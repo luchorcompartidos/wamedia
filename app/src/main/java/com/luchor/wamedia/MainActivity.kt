@@ -13,6 +13,7 @@ import android.widget.TextView
 import android.view.View
 import com.luchor.wamedia.core.Etapa
 import com.luchor.wamedia.core.Inspector
+import com.luchor.wamedia.core.LectorDeChats
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Pantalla principal: permiso, escaneo, resumen y accesos a las listas. */
@@ -27,6 +28,7 @@ class MainActivity : Pantalla() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = "WAMedia"
+        if (TrabajoChats.perfil == null) LectorDeChats(this).limpiarRestos()
     }
 
     override fun onResume() {
@@ -98,6 +100,9 @@ class MainActivity : Pantalla() {
         val minimo = Ajustes.minimo(this)
         val dup = Ajustes.duplicados(this)
         Thread {
+            // Si ya se leyó la copia de WhatsApp, los listados muestran en qué chat está cada archivo.
+            val indices = try { perfiles.mapNotNull { Estado.baseChats(this).cargar(it) } } catch (e: Exception) { emptyList() }
+            if (indices.isNotEmpty()) Contactos.cargar(this)
             val r = try {
                 Inspector(this).inspeccionar(perfiles, minimo, dup, corte) { etapa, hechos, total, bytes ->
                     ui.post {
@@ -115,6 +120,7 @@ class MainActivity : Pantalla() {
             } catch (e: Exception) { null }
             ui.post {
                 trabajando = false
+                for (i in indices) Estado.indices.getOrPut(i.perfil.id) { i }
                 if (r == null) toast("No se pudo escanear.")
                 else if (corte.get()) toast("Escaneo cancelado.")
                 else Estado.resultado = r
@@ -143,6 +149,7 @@ class MainActivity : Pantalla() {
                 boton("Repetidos (${r.grupos.size})", resumen) { startActivity(Intent(this, DuplicadosActivity::class.java)) }
             }
         }
+        boton("Por chat (buscar por contacto o grupo)", resumen) { startActivity(Intent(this, ChatsActivity::class.java)) }
         val n = rev.movidos().size
         boton("Carpeta Revisar ($n · ${fmtBytes(rev.totalBytes())})", resumen) { startActivity(Intent(this, RevisarActivity::class.java)) }
         texto("Mover a «Revisar» saca el archivo de WhatsApp sin borrarlo: después lo restaurás o lo borrás definitivamente. " +

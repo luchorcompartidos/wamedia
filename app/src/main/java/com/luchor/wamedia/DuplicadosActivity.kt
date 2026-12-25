@@ -80,7 +80,8 @@ class DuplicadosActivity : Pantalla() {
             val cb = CheckBox(this).apply {
                 isChecked = a.ruta in marcados
                 text = a.nombre + "\n" + lugar(a) + " · " + fmtDia(a.fechaNombre ?: a.modificado) +
-                    (if (a.ruta == conservar.ruta) " · sugerida para conservar" else "")
+                    (if (a.ruta == conservar.ruta) " · sugerida para conservar" else "") +
+                    (enChats(a)?.let { "\n$it" } ?: "")
                 textSize = 13f
                 setOnCheckedChangeListener { _, ch -> if (ch) marcados.add(a.ruta) else marcados.remove(a.ruta) }
             }

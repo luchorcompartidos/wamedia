@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copia de Android hasta la versión 11: la clave de la copia de WhatsApp y la lista de chats no salen del teléfono. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="clave_copia.xml" />
+    <exclude domain="database" path="wamedia_chats.db" />
+    <exclude domain="database" path="wamedia_chats.db-journal" />
+    <exclude domain="database" path="wamedia_chats.db-wal" />
+    <exclude domain="database" path="wamedia_chats.db-shm" />
+</full-backup-content>
