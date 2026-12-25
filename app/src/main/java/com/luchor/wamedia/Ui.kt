@@ -28,7 +28,10 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.luchor.wamedia.core.ArchivoMedia
+import com.luchor.wamedia.core.BaseChats
+import com.luchor.wamedia.core.IndiceChats
 import com.luchor.wamedia.core.Perfiles
+import com.luchor.wamedia.core.PorChat
 import com.luchor.wamedia.core.Resultado
 import com.luchor.wamedia.core.Revisar
 import com.luchor.wamedia.core.Tipo
@@ -64,13 +67,13 @@ fun versionApp(ctx: Context): String = try {
 } catch (e: Exception) { "?" }
 
 /** Línea de detalle de un archivo: tamaño · tipo · enviado/recibido · fecha · app. */
-fun detalle(a: ArchivoMedia): String {
+fun detalle(a: ArchivoMedia, fecha: String = fmtDia(a.fechaNombre ?: a.modificado), mio: Boolean = a.enviado): String {
     val partes = ArrayList<String>()
     partes.add(fmtBytes(a.tamanio))
     partes.add(a.tipo.etiqueta)
-    partes.add(if (a.enviado) "Enviado" else "Recibido")
+    partes.add(if (mio) "Enviado" else "Recibido")
     if (a.privado) partes.add("Privado")
-    partes.add(fmtDia(a.fechaNombre ?: a.modificado))
+    partes.add(fecha)
     if (a.perfil.id != Perfiles.WHATSAPP.id) partes.add(a.perfil.nombre)
     return partes.joinToString(" · ")
 }
@@ -82,11 +85,20 @@ object Estado {
     var resultado: Resultado? = null
     private var revisar: Revisar? = null
 
+    /** Por WhatsApp (Perfil.id): en qué chats está cada archivo, y los archivos del teléfono ya repartidos. */
+    val indices = HashMap<String, IndiceChats>()
+    val porChat = HashMap<String, PorChat>()
+    private var base: BaseChats? = null
+
     fun revisar(ctx: Context): Revisar = revisar ?: Revisar(ctx).also { revisar = it }
+
+    @Synchronized
+    fun baseChats(ctx: Context): BaseChats = base ?: BaseChats(ctx).also { base = it }
 
     /** Saca del último resultado los archivos movidos o borrados. */
     fun quitar(rutas: Set<String>) {
         resultado = resultado?.sin(rutas)
+        for ((id, p) in porChat.toMap()) porChat[id] = p.sin(rutas)
     }
 }
 
@@ -103,6 +115,9 @@ object Ajustes {
     fun setBusiness(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("business", v).apply()
     fun duplicados(ctx: Context): Boolean = p(ctx).getBoolean("duplicados", true)
     fun setDuplicados(ctx: Context, v: Boolean) = p(ctx).edit().putBoolean("duplicados", v).apply()
+    /** Si ya se pidió una vez el permiso de contactos (para no insistir cada vez que se entra a «Por chat»). */
+    fun contactosPedidos(ctx: Context): Boolean = p(ctx).getBoolean("contactosPedidos", false)
+    fun setContactosPedidos(ctx: Context) = p(ctx).edit().putBoolean("contactosPedidos", true).apply()
 
     fun perfiles(ctx: Context) = if (business(ctx)) Perfiles.TODOS else listOf(Perfiles.WHATSAPP)
 }
@@ -160,12 +175,11 @@ object Miniaturas {
 fun abrirArchivo(a: Activity, ruta: String) {
     MediaScannerConnection.scanFile(a, arrayOf(ruta), null) { _, uri ->
         a.runOnUiThread {
-            if (uri == null) {
-                Toast.makeText(a, "No se puede abrir este archivo (está en una carpeta oculta).", Toast.LENGTH_LONG).show()
-                return@runOnUiThread
-            }
+            // Sin dirección de Android (carpeta oculta): lo presta la propia app.
+            val dir = uri ?: ArchivoProvider.direccion(a, ruta)
+            val tipo = a.contentResolver.getType(dir)?.takeIf { it != "application/octet-stream" } ?: ArchivoProvider.tipoMime(ruta)
             try {
-                val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, a.contentResolver.getType(uri) ?: "*/*")
+                val i = Intent(Intent.ACTION_VIEW).setDataAndType(dir, tipo)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 a.startActivity(Intent.createChooser(i, "Abrir con…"))
             } catch (e: Exception) {

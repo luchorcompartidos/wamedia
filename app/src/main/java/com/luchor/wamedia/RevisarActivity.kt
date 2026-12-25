@@ -91,6 +91,7 @@ class RevisarActivity : Pantalla() {
                 d.dismiss()
                 if (!ok) toast("Algún archivo no se pudo procesar (por ejemplo, si ya existe otro con el mismo nombre en el lugar original).")
                 // Un archivo restaurado vuelve a WhatsApp: el próximo escaneo lo vuelve a contar.
+                Estado.porChat.clear()
                 refrescar()
             }
         }.start()

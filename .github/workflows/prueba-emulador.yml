@@ -1,0 +1,44 @@
+# TEMPORAL (solo en la rama prueba-chats): prueba «Por chat» en un emulador con datos inventados y guarda las capturas.
+name: Prueba en emulador (temporal)
+on:
+  push:
+    branches: [ prueba-chats ]
+permissions:
+  contents: write
+jobs:
+  emulador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Compilar y revisar
+        run: |
+          gradle assembleRelease :app:lintRelease :wamedia-core:lintRelease --no-daemon
+          ! grep -A3 'id="NewApi"' app/build/reports/lint-results-release.xml wamedia-core/build/reports/lint-results-release.xml
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Datos de prueba
+        run: pip install -q wa-crypt-tools pillow && python prueba/gen.py grande
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: python prueba/guion.py
+      - name: Guardar capturas
+        if: always()
+        run: |
+          [ -d capturas ] || exit 0
+          mkdir /tmp/c && cp -r capturas /tmp/c && cd /tmp/c && git init -q -b c && git add . 
+          git -c user.name=prueba -c user.email=prueba@example.com commit -qm "Capturas de prueba"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" c:refs/heads/prueba-capturas

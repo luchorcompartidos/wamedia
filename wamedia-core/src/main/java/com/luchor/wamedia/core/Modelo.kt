@@ -15,18 +15,18 @@ enum class Tipo(val etiqueta: String) {
 
 /**
  * Un origen a revisar. [raices] son rutas relativas a la memoria interna (/sdcard).
- * Para usar el motor con otras carpetas alcanza con armar otro Perfil.
+ * Para usar el motor con otras carpetas alcanza con armar otro Perfil. [paquete] es la app de la que son.
  */
-data class Perfil(val id: String, val nombre: String, val raices: List<String>)
+data class Perfil(val id: String, val nombre: String, val raices: List<String>, val paquete: String? = null)
 
 object Perfiles {
     val WHATSAPP = Perfil(
         "wa", "WhatsApp",
-        listOf("Android/media/com.whatsapp/WhatsApp/Media", "WhatsApp/Media")
+        listOf("Android/media/com.whatsapp/WhatsApp/Media", "WhatsApp/Media"), "com.whatsapp"
     )
     val BUSINESS = Perfil(
         "w4b", "WhatsApp Business",
-        listOf("Android/media/com.whatsapp.w4b/WhatsApp Business/Media", "WhatsApp Business/Media")
+        listOf("Android/media/com.whatsapp.w4b/WhatsApp Business/Media", "WhatsApp Business/Media"), "com.whatsapp.w4b"
     )
     val TODOS = listOf(WHATSAPP, BUSINESS)
 }
@@ -47,6 +47,8 @@ class ArchivoMedia(
     val fechaNombre: Long?
 ) {
     val nombre: String get() = ruta.substringAfterLast('/')
+    /** Ruta dentro de la carpeta Media (ej. «WhatsApp Video/Sent/VID-….mp4»). */
+    val relativa: String get() = ruta.substringAfter("/Media/", nombre)
     /** Huella completa (SHA-256) si se calculó al buscar duplicados. */
     var huella: String? = null
 
@@ -123,12 +125,12 @@ class Resultado(
 }
 
 /**
- * Punto de extensión para saber en qué chats aparece un archivo (por ejemplo, leyendo
- * exportaciones de chat o recorriendo WhatsApp con accesibilidad). La primera versión no trae ninguno.
+ * Punto de extensión para saber en qué chats aparece un archivo. Hoy lo cumple [IndiceChats] (copia de
+ * seguridad con clave); otra opción sería leer exportaciones de chat.
  */
 interface ProveedorDeChats {
     val nombre: String
-    fun chatsDe(archivo: ArchivoMedia): List<String>
+    fun usosDe(archivo: ArchivoMedia): List<Uso>
 }
 
 /** Etapas que informa el inspector mientras trabaja. */
