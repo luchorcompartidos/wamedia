@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Datos de prueba
-        run: pip install -q wa-crypt-tools pillow && python prueba/gen.py grande
+        run: pip install -q wa-crypt-tools pillow numpy soundfile && python prueba/gen.py grande
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

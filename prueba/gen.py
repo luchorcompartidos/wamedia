@@ -1,5 +1,5 @@
 # TEMPORAL: arma un WhatsApp de mentira (copia .crypt15, archivos y contactos) para probar «Por chat» en un emulador.
-import hashlib, os, random, sqlite3, sys, time, zlib
+import hashlib, os, random, shutil, sqlite3, sys, time, zlib
 from Cryptodome.Cipher import AES
 from PIL import Image, ImageDraw
 from wa_crypt_tools.lib.key.key15 import Key15
@@ -50,6 +50,9 @@ def chica():
     foto(S+'IMG-20261222-WA0005.jpg','Enviada a Lucia','#2E7D32'); foto(I+'Private/IMG-20261220-WA0100.jpg','Cambio de carpeta','#455A64')
     foto(I+'IMG-20261225-WA0200.jpg','Mas nueva que la copia','#AD1457'); foto('.Statuses/abc123.jpg','Un estado','#00838F')
     crudo('WhatsApp Video/VID-20261219-WA0007.mp4',9_000_000); crudo('WhatsApp Voice Notes/202651/PTT-20261221-WA0009.opus',40_000,b'OggS')
+    import numpy as np, soundfile as sf
+    sf.write('/tmp/v.ogg',0.3*np.sin(np.arange(48000*20)*0.05),48000,format='OGG',subtype='OPUS'); os.replace('/tmp/v.ogg',f'{M}/WhatsApp Voice Notes/202651/PTT-20261221-WA0009.opus')
+    os.makedirs(f'{M}/WhatsApp Video/Sent',exist_ok=True); shutil.copy(f'{M}/WhatsApp Video/VID-20261219-WA0007.mp4',f'{M}/WhatsApp Video/Sent/VID-20261220-WA0010.mp4')
     crudo('WhatsApp Documents/Contrato alquiler.pdf',150_000,b'%PDF-1.4\n'); crudo('WhatsApp Documents/Sent/Contrato alquiler.pdf',90_000,b'%PDF-1.4\n')
     for d in ('.Statuses','WhatsApp Voice Notes',S,I+'Private'): open(f'{M}/{d}/.nomedia','w').close()
     b=Base('/tmp/chica.db')
@@ -65,6 +68,7 @@ def chica():
     b.msj(lucia,1,ts(22,20,15),P+S+'IMG-20261222-WA0005.jpg'); b.msj(lucia,0,ts(21,8,1),P+'WhatsApp Voice Notes/202651/PTT-20261221-WA0009.opus')
     b.msj(solo,0,ts(20,8,1),P+I+'IMG-20261220-WA0100.jpg'); b.msj(banda,0,ts(19,23,1),P+'WhatsApp Video/VID-20261219-WA0007.mp4')
     b.msj(juan2,0,ts(18),P+'WhatsApp Documents/Contrato alquiler.pdf'); b.msj(juan,1,ts(17),'/storage/emulated/0/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents/Sent/Contrato alquiler.pdf')
+    b.msj(asado,1,ts(9),P+'WhatsApp Video/Sent/VID-20261220-WA0010.mp4')
     b.msj(juan,0,ts(5),P+I+'IMG-20261205-WA0050.jpg'); b.msj(vacio,0,ts(5),None,'hola'); b.msj(vacio,0,ts(5),P+I+'IMG-20261205-WA0051.jpg'); b.msj(juan,0,ts(6),'')
     for i in range(500): b.msj(juan,i%2,ts(1),None,'TEXTO-SECRETO-%d'%i)
     b.c.execute("insert into message_ftsv2 values('hola','x','y')")
@@ -83,4 +87,6 @@ if __name__=='__main__':
     x=open(W+'/Databases/msgstore.db.crypt15','rb').read(); open('datos/rota.crypt15','wb').write(x[:len(x)//2])
     open(W+'/Databases/msgstore-increment-1.db.crypt15','wb').write(b'zip'); os.makedirs('datos/14',exist_ok=True); open('datos/14/msgstore.db.crypt14','wb').write(os.urandom(5000))
     os.replace(W+'/Databases/msgstore.db.crypt15','datos/chica.crypt15')
+    B='datos/WhatsApp Business'; os.makedirs(B+'/Media/WhatsApp Business Images',exist_ok=True); Image.new('RGB',(500,500),'#00695C').save(B+'/Media/WhatsApp Business Images/IMG-20261215-WA0001.jpg')
+    b=Base('/tmp/neg.db'); b.msj(b.chat(b.jid('5491144443333','s.whatsapp.net')),0,ts(15),'Media/WhatsApp Business Images/IMG-20261215-WA0001.jpg'); cifrar(b.fin(),OTRA,B+'/Databases/msgstore.db.crypt15')
     if len(sys.argv)>1: g=grande(); cifrar(g,CLAVE,'datos/grande.crypt15'); print('grande:',len(g)//2**20,'MB descifrada,',os.path.getsize('datos/grande.crypt15')//2**20,'MB cifrada')

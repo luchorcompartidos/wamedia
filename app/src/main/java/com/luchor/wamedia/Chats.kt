@@ -175,6 +175,7 @@ object TrabajoChats {
         cancelado = corte
         perfil = p
         fallas.remove(p.id)
+        Estado.quitados.clear()
         informar("Buscando la copia…", -1)
         val enMemoria = Estado.indices[p.id]
         Thread {
@@ -214,7 +215,7 @@ object TrabajoChats {
         if (!cortado) {
             if (falla != null) fallas[p.id] = falla
             if (indice != null) Estado.indices[p.id] = indice
-            if (porChat != null) Estado.porChat[p.id] = porChat
+            if (porChat != null) Estado.porChat[p.id] = porChat.sin(Estado.quitados)
         }
         val sigue = enEspera
         enEspera = null

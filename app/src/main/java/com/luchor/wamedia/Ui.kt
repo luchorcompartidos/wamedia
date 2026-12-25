@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.media.MediaScannerConnection
@@ -88,6 +89,8 @@ object Estado {
     /** Por WhatsApp (Perfil.id): en qué chats está cada archivo, y los archivos del teléfono ya repartidos. */
     val indices = HashMap<String, IndiceChats>()
     val porChat = HashMap<String, PorChat>()
+    /** Lo que se sacó desde que empezó la última lectura, para que no reaparezca cuando termine. */
+    val quitados = HashSet<String>()
     private var base: BaseChats? = null
 
     fun revisar(ctx: Context): Revisar = revisar ?: Revisar(ctx).also { revisar = it }
@@ -98,6 +101,7 @@ object Estado {
     /** Saca del último resultado los archivos movidos o borrados. */
     fun quitar(rutas: Set<String>) {
         resultado = resultado?.sin(rutas)
+        quitados.addAll(rutas)
         for ((id, p) in porChat.toMap()) porChat[id] = p.sin(rutas)
     }
 }
@@ -142,13 +146,16 @@ object Miniaturas {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
     private val hilos = Executors.newFixedThreadPool(2)
+    private val GRIS = ColorStateList.valueOf(0xFF9E9E9E.toInt())
     private val ui = Handler(Looper.getMainLooper())
 
     fun cargar(iv: ImageView, a: ArchivoMedia, lado: Int) {
         iv.tag = a.ruta
         val c = cache.get(a.ruta)
+        iv.imageTintList = null
         if (c != null) { iv.setImageBitmap(c); return }
         iv.setImageResource(iconoTipo(a.tipo))
+        iv.imageTintList = GRIS                 // algunos íconos de Android son blancos y no se verían
         if (a.tipo != Tipo.IMAGEN && a.tipo != Tipo.VIDEO && a.tipo != Tipo.GIF && a.tipo != Tipo.ESTADO && a.tipo != Tipo.STICKER) return
         hilos.execute {
             val bmp = try {
@@ -159,7 +166,7 @@ object Miniaturas {
             } catch (e: Exception) { null }
             if (bmp != null) {
                 cache.put(a.ruta, bmp)
-                ui.post { if (iv.tag == a.ruta) iv.setImageBitmap(bmp) }
+                ui.post { if (iv.tag == a.ruta) { iv.imageTintList = null; iv.setImageBitmap(bmp) } }
             }
         }
     }

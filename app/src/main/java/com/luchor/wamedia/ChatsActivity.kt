@@ -361,7 +361,8 @@ class ChatsActivity : Pantalla() {
         visibles = lista.sortedWith(compareBy<GrupoChat> {
             when (it.chat.clave) { Chat.SIN_CHAT.clave -> 2; Chat.CLAVE_ESTADOS -> 1; else -> 0 }
         }.then(porOrden))
-        info?.text = (if (q.isEmpty()) "${datos.grupos.count { it.chat.clave != Chat.SIN_CHAT.clave }} chats con archivos" else "${lista.size} de ${datos.grupos.size}") +
+        val n = lista.count { it.chat.clave != Chat.SIN_CHAT.clave && it.chat.clave != Chat.CLAVE_ESTADOS }
+        info?.text = (if (n == 1) "1 chat" else "$n chats") + (if (q.isEmpty()) " con archivos" else " con ese nombre o número") +
             " · copia del ${fmtFecha(datos.fechaCopia)}. Lo más nuevo aparece después de la próxima copia de WhatsApp."
         adaptador.notifyDataSetChanged()
     }
