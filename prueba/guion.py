@@ -51,7 +51,7 @@ def contacto(nombre,num):
 def copia(f,nombre='msgstore.db.crypt15'): adb('push',f,'/sdcard/t'); sh(f'mv /sdcard/t {WA}/Databases/{nombre}; touch {WA}/Databases/{nombre}')
 def abrir(): sh(f'am force-stop {PK}'); sh(f'am start -n {PK}/.MainActivity'); time.sleep(3)
 
-adb('root'); time.sleep(3); adb('wait-for-device'); sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put secure show_ime_with_hard_keyboard 1')
+adb('root'); time.sleep(3); adb('wait-for-device'); sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put secure show_ime_with_hard_keyboard 1; settings put global hide_error_dialogs 1'); time.sleep(30)
 decir('Android',sh('getprop ro.build.version.release').strip(), adb('install','-r','app/build/outputs/apk/release/app-release.apk').strip())
 sh(f'appops set {PK} MANAGE_EXTERNAL_STORAGE allow; mkdir -p {WA}'); adb('push','datos/WhatsApp/.',WA); copia('datos/14/msgstore.db.crypt14','msgstore.db.crypt14')
 contacto('Juan Pérez','011 15-5555-1234'); contacto('Lucía Gómez','+54 9 351 555-1234')
