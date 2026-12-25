@@ -16,6 +16,9 @@ def nodos():
     r=[]
     for m in re.finditer(r'<node ([^>]*)',x):
         d=dict(re.findall(r'([\w-]+)="([^"]*)"',m[1])); d['text']=html.unescape(d.get('text','')); d['b']=list(map(int,re.findall(r'-?\d+',d.get('bounds','0 0 0 0')))); r.append(d)
+    if any("isn't responding" in d['text'] for d in r):      # cartel del lanzador del emulador, ajeno a la app
+        b=[d['b'] for d in r if d['text']=='Close app']
+        if b: decir('    (se cierra un cartel del emulador)'); sh(f'input tap {(b[0][0]+b[0][2])//2} {(b[0][1]+b[0][3])//2}'); time.sleep(3); return nodos()
     return r
 def textos(): return [d['text'] for d in nodos() if d['text'].strip()]
 def esperar(t,seg=30,clase=None):
