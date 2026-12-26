@@ -79,9 +79,12 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          # Huella pública (SHA-256) de la clave de WAMedia. No cambiarla: con otra clave, Android rechaza la
+          # actualización («conflicto con un paquete existente») y hay que desinstalar la app.
+          HUELLA: b156783d1621048f50157991e1759eb16fb3f696bbc8d3a4d905ddc818517792
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/firma.p12"
+            printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/firma.p12"
             # El alias se toma del propio archivo (la primera clave privada que tenga).
             alias=$(keytool -list -keystore "$RUNNER_TEMP/firma.p12" -storepass "$KEYSTORE_PASS" 2>/dev/null \
                     | grep -i 'PrivateKeyEntry' | head -1 | cut -d, -f1)
@@ -89,11 +92,20 @@ jobs:
               echo "::error::No se pudo leer la clave del secreto KEYSTORE_B64 (¿KEYSTORE_PASS correcta?)."
               exit 1
             fi
+            huella=$(keytool -list -v -keystore "$RUNNER_TEMP/firma.p12" -storepass "$KEYSTORE_PASS" -alias "$alias" 2>/dev/null \
+                     | sed -n 's/.*SHA256: *//p' | head -1 | tr -d ':' | tr A-F a-f)
+            if [ "$huella" != "$HUELLA" ]; then
+              echo "::error::La clave cargada en KEYSTORE_B64 no es la de WAMedia (huella $huella)."
+              exit 1
+            fi
             echo "KEYSTORE_PATH=$RUNNER_TEMP/firma.p12" >> "$GITHUB_ENV"
             echo "KEYSTORE_ALIAS=$alias" >> "$GITHUB_ENV"
             echo "Firma fija con el alias: $alias"
+          elif [ "$TIPO" != "prueba" ]; then
+            echo "::error::Faltan los Secrets KEYSTORE_B64 y KEYSTORE_PASS: no se publica una versión con clave temporal (no se podría instalar encima de la anterior)."
+            exit 1
           else
-            echo "::warning::Falta el secreto KEYSTORE_B64: el APK se firma con una clave temporal y no podrá actualizar a versiones anteriores."
+            echo "::warning::Falta el secreto KEYSTORE_B64: este APK de prueba se firma con una clave temporal y no se instala encima de otro."
           fi
 
       # Hasta 3 intentos: el 429 pasajero de Maven Central se resuelve solo.
