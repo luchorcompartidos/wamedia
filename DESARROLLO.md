@@ -13,7 +13,7 @@
 | URL publicada | — (APK: https://github.com/luchorcompartidos/wamedia/releases/latest/download/wamedia.apk) |
 | Tipo | Android APK (Kotlin nativo, sin librerías, pantallas armadas con código) + módulo reutilizable `wamedia-core` |
 | Estado | Prototipo |
-| Última versión (Release) | v0.0.5 — 2026-12-25 |
+| Última versión (Release) | v0.0.6 — 2026-12-26 |
 | Se conecta con | ninguno (solo GitHub para buscar e instalar la versión nueva). Lee la copia local de WhatsApp en el teléfono |
 | Dispositivos viejos (Android 5/6) | No (la app pide Android 11+; el módulo compila con minSdk 21 para reutilizarlo) |
 | Guías del repo home que aplican | ESTANDAR-VERSIONES.md (sección APK nativo) |
@@ -24,15 +24,14 @@
 - En curso: pruebas en el celular (en un emulador con Android 15 y datos inventados anda todo).
 
 ## 3. Pendientes (en orden: el primero es la próxima tarea)
-1. Probar v0.0.5 en el Moto g84 — listo cuando:
-   - Antes: v0.0.6 con firma fija (ver dudas abiertas). Para pasar a ella hay que desinstalar **una última vez** (antes, restaurar o vaciar «Carpeta Revisar»).
+1. Probar v0.0.6 en el Moto g84 — listo cuando:
+   - Se instala después de desinstalar la anterior **una última vez** (antes, restaurar o vaciar «Carpeta Revisar»). La siguiente versión se tiene que instalar encima sin desinstalar.
    - «Por chat» sin copia con clave muestra los pasos; con la copia activada en WhatsApp pide la clave, la acepta y arma la lista; los contactos salen con nombre; buscar encuentra el chat; los archivos de un chat conocido coinciden con los de WhatsApp (Info del chat → Archivos) y se abren (foto, video, nota de voz, documento).
    - «Más pesados» y «Repetidos» muestran «En: …». Anotar cuánto tarda la primera lectura y cuántos quedan en «Sin chat identificado».
    - En DiskAlert, cambiar el nombre de la copia vigilada a `msgstore.db.crypt15`.
    - De v0.0.4 (sin respuesta todavía): resumen por tipo parecido al de WhatsApp → Almacenamiento; mover a Revisar, restaurar y vaciar; «Ubicación»; «Buscar versión nueva» y «Descargar e instalar».
 2. Solo si leer la copia no alcanza: exportación de chats (alternativa B), recibir por «Compartir» el .zip/.txt de «Exportar chat» y cruzar por nombre y huella.
 3. Más adelante, si hace falta: accesibilidad (alternativa C) para quitar un archivo de un solo chat; integrar `wamedia-core` en DiskCompare / DiskAlert.
-- Dudas abiertas: firma fija. El usuario tiene que cargar los Secrets `KEYSTORE_PASS` y `KEYSTORE_B64` (archivo `wamedia-secretos-github.txt`, entregado en el chat del 2026-12-26). Después: publicar v0.0.6 `[patch]` y comprobar que el certificado del APK tenga la huella `HUELLA` de `compilar.yml`.
 
 ## 4. Decisiones vigentes
 - 2026-12-26 Firma: el error de paquete al instalar era por la firma (v0.0.1 a v0.0.5 salieron cada una con una clave temporal distinta). Clave fija propia de WAMedia en los Secrets del repo; `compilar.yml` controla su huella y **no publica una Release sin ella**. La clave nunca va al repo.

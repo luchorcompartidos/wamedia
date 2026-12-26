@@ -10,6 +10,7 @@ name: Compilar APK
 # El módulo wamedia-core se revisa contra Android 5.0 (minSdk 21) para poder reutilizarlo en otras apps.
 # Cada Release lleva dos instaladores iguales: wamedia-X.Y.Z.apk y wamedia.apk (nombre fijo:
 # https://github.com/luchorcompartidos/wamedia/releases/latest/download/wamedia.apk baja siempre la última).
+# Firma: toda Release sale con la clave fija de WAMedia (Secrets KEYSTORE_B64 y KEYSTORE_PASS); sin ella no se publica.
 # Un push que solo cambia documentos (.md) no corre el flujo (para correrlo igual: Run workflow).
 
 on:
